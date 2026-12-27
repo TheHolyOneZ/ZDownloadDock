@@ -2,7 +2,7 @@ import { type CSSProperties, Fragment, type PointerEvent, useEffect, useState } 
 import type { Schedule } from '@/lib/bindings';
 import { showClock } from '@/lib/entry';
 import { Card } from '@/ui/Card';
-import { DAYS, HOURS, openShare, span } from './week';
+import { DAYS, HOURS, openShare, span } from './hours';
 
 interface WeekProps {
   schedule: Schedule;
