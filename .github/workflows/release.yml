@@ -86,7 +86,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf cmake ninja-build nasm libfuse2 xdg-utils
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf file cmake ninja-build nasm libfuse2 xdg-utils
       - uses: actions/cache@v6
         with:
           path: native
@@ -100,6 +100,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPIMAGE_EXTRACT_AND_RUN: "1"
+          ZDD_TARGET: ${{ matrix.target }}
       - name: Self-test
         shell: bash
         run: |
@@ -109,7 +110,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          find target/${{ matrix.target }}/release/bundle -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.msi' -o -name '*.sig' \) -exec cp {} out/ \;
+          find target/${{ matrix.target }}/release/bundle -type f -name 'ZDownloadDock*' \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.msi' -o -name '*.sig' \) -exec cp {} out/ \;
           if [ "$RUNNER_OS" = Windows ]; then node .github/release/portable.mjs ${{ matrix.target }} out; fi
           if [ "$RUNNER_OS" = Linux ]; then tar -czf "out/zdd-${{ matrix.name }}.tar.gz" -C "$(dirname "$(ls target/${{ matrix.target }}/release/zdd)")" zdd; fi
           ls -la out

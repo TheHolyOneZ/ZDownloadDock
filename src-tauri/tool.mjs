@@ -12,11 +12,12 @@ function run(program, args, options = {}) {
 }
 
 const host = /host: (\S+)/.exec(run('rustc', ['-vV']))?.[1];
-const wanted = process.env.TAURI_ENV_TARGET_TRIPLE ?? process.argv[2] ?? host;
+const asked = process.env.ZDD_TARGET ?? process.argv[2];
+const wanted = process.env.TAURI_ENV_TARGET_TRIPLE ?? asked ?? host;
 const { target_directory: target } = JSON.parse(
   run('cargo', ['metadata', '--format-version', '1', '--no-deps'], { maxBuffer: 1e8 }),
 );
-const cross = wanted === host && !process.argv[2] ? [] : ['--target', wanted];
+const cross = wanted === host && !asked ? [] : ['--target', wanted];
 run('cargo', ['build', '--release', '-p', 'zdd-cli', ...cross], { stdio: 'inherit' });
 
 const ending = wanted.includes('windows') ? '.exe' : '';

@@ -36,6 +36,7 @@
     "targets": "all",
     "category": "Utility",
     "shortDescription": "Download manager for Windows and Linux",
+    "publisher": "TheHolyOneZ",
     "copyright": "Copyright (c) 2026 TheHolyOneZ",
     "license": "GPL-3.0-or-later",
     "licenseFile": "../LICENSE",
