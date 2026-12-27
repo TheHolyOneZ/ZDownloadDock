@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Links on this page</title>
+    <link rel="stylesheet" href="./src/look.css" />
+    <script type="module" src="./src/links.ts"></script>
+  </head>
+  <body class="links">
+    <main>
+      <header>
+        <h1>Links on this page</h1>
+        <p id="page" class="quiet"></p>
+      </header>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Search" aria-label="Search the links" />
+        <label class="line" for="files"><input id="files" type="checkbox" class="switch" /><span>Only files</span></label>
+        <button id="all" type="button">Select all</button>
+      </div>
+      <ul id="list" class="card"></ul>
+      <footer>
+        <p id="note" class="quiet" role="status"></p>
+        <select id="category" aria-label="Category" hidden>
+          <option value="">Automatic category</option>
+        </select>
+        <button id="send" type="button" class="main" disabled>Download</button>
+      </footer>
+    </main>
+  </body>
+</html>

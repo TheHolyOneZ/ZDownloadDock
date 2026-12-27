@@ -1,0 +1,17 @@
+[package]
+name = "zdd-libtorrent-sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+links = "zdd-libtorrent"
+
+[dependencies]
+aws-lc-sys = { version = "0.48", features = ["ssl"] }
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }
+
+[lints]
+workspace = true

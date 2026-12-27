@@ -1,0 +1,17 @@
+[package]
+name = "zdd-torrent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+cxx = "1"
+zdd-libtorrent-sys = { workspace = true }
+
+[build-dependencies]
+cxx-build = "1"
+
+[lints]
+workspace = true

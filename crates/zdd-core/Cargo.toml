@@ -1,0 +1,19 @@
+[package]
+name = "zdd-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+specta = ["dep:specta"]
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+unicode-normalization = { workspace = true }
+specta = { workspace = true, optional = true }
+
+[lints]
+workspace = true

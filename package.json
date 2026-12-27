@@ -1,0 +1,47 @@
+{
+  "name": "zdownloaddock",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Download manager for Windows and Linux",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "tauri dev",
+    "dev:vite": "vite --port 1430 --strictPort",
+    "build": "tsc --noEmit && vite build && node extension/build.mjs",
+    "native": "node crates/zdd-libtorrent-sys/fetch.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p extension",
+    "extension": "node extension/build.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/saira": "^5.3.1",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tanstack/react-virtual": "^3.15.4",
+    "@tauri-apps/api": "^2.13.0",
+    "motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

@@ -1,0 +1,31 @@
+[package]
+name = "zdd-net"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+if-watch = { version = "3.2", features = ["tokio"] }
+netdev = "0.48"
+socket2 = "0.6"
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+serde = { workspace = true }
+zbus = "6.9"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Foundation_Collections", "Networking_Connectivity"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_NetworkManagement_WiFi",
+    "Win32_Networking_WinSock",
+] }
+
+[lints]
+workspace = true

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "beforeBuildCommand": "pnpm build && node src-tauri/tool.mjs"
+  },
+  "bundle": {
+    "createUpdaterArtifacts": true,
+    "externalBin": [
+      "binaries/zdd"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "torrent"
+        ],
+        "name": "Torrent",
+        "description": "Torrent file",
+        "mimeType": "application/x-bittorrent",
+        "role": "Viewer"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "section": "net",
+        "files": {
+          "/usr/share/metainfo/eu.zsync.zdownloaddock.metainfo.xml": "linux/metainfo.xml"
+        },
+        "desktopTemplate": "linux/zdownloaddock.desktop"
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/metainfo/eu.zsync.zdownloaddock.metainfo.xml": "linux/metainfo.xml"
+        },
+        "desktopTemplate": "linux/zdownloaddock.desktop"
+      }
+    }
+  }
+}

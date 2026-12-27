@@ -1,0 +1,46 @@
+[package]
+name = "zdd-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+specta = ["dep:specta", "zdd-core/specta", "zdd-plugin/specta"]
+
+[dependencies]
+zdd-archive = { workspace = true }
+zdd-rules = { workspace = true }
+zdd-plugin = { workspace = true }
+zdd-sources = { workspace = true }
+zdd-stream = { workspace = true }
+zdd-core = { workspace = true }
+zdd-http = { workspace = true }
+zdd-net = { workspace = true }
+zdd-torrent = { workspace = true }
+zdd-store = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.11"
+specta = { workspace = true, optional = true }
+fs4 = "1"
+getrandom = "0.4"
+hmac = "0.13"
+jiff = "1"
+keyring-core = "1"
+percent-encoding = "2"
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-util = "0.7"
+tracing = { workspace = true }
+url = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus-secret-service-keyring-store = { version = "2", default-features = false, features = ["rt-default", "crypto-rust"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-native-keyring-store = "1"
+
+[lints]
+workspace = true

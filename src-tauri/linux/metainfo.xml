@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>eu.zsync.zdownloaddock</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>ZDownloadDock</name>
+  <summary>Downloads, torrents and archives in one place</summary>
+  <description>
+    <p>ZDownloadDock downloads files over HTTP, FTP and SFTP with several connections, handles torrents, extracts archives and sorts files by your rules. It can use several networks at once.</p>
+  </description>
+  <launchable type="desktop-id">ZDownloadDock.desktop</launchable>
+  <url type="homepage">https://zsync.eu/zdownloaddock/</url>
+  <url type="help">https://zsync.eu/zdownloaddock/docs/</url>
+  <url type="vcs-browser">https://github.com/TheHolyOneZ/ZDownloadDock</url>
+  <url type="bugtracker">https://github.com/TheHolyOneZ/ZDownloadDock/issues</url>
+  <developer id="eu.zsync"><name>TheHolyOneZ</name></developer>
+  <content_rating type="oars-1.1" />
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+</component>

@@ -1,0 +1,68 @@
+[package]
+name = "zdownloaddock"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Download manager for Windows and Linux"
+default-run = "zdownloaddock"
+publish = false
+
+[lib]
+name = "zdownloaddock_lib"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "zdownloaddock"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+zdd-app = { workspace = true, features = ["specta"] }
+zdd-api = { workspace = true, features = ["specta"] }
+zdd-archive = { workspace = true }
+zdd-core = { workspace = true, features = ["specta"] }
+base64 = "0.22"
+reqwest = { version = "0.13", default-features = false, features = ["socks"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+specta = { workspace = true }
+specta-typescript = "0.0.15"
+tauri = { version = "2.13", features = ["tray-icon", "linux-ksni"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "zip"] }
+tauri-plugin-window-state = "2"
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+notify-rust = "4"
+rustix = { version = "1", features = ["event", "pipe"] }
+wayland-client = "0.31"
+zbus = "6.9"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+
+[target.'cfg(windows)'.dependencies]
+tauri-plugin-notification = "2"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Power",
+    "Win32_UI_Shell",
+] }
+windows-version = "0.1"
+
+[lints]
+workspace = true

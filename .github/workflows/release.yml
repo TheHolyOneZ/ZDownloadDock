@@ -1,0 +1,192 @@
+name: Build and draft a release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  ZDD_NATIVE: ${{ github.workspace }}/native
+  AWS_LC_SYS_PREBUILT_NASM: "1"
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev cmake ninja-build nasm
+      - uses: actions/cache@v6
+        with:
+          path: native
+          key: native-${{ hashFiles('crates/zdd-libtorrent-sys/fetch.mjs') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm native
+      - run: pnpm typecheck && pnpm lint && pnpm build
+      - run: cargo fmt --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  build:
+    name: ${{ matrix.name }}
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - name: linux-arm64
+            runner: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - name: windows-x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+          - name: windows-arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            bundles: nsis
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+      - name: Install system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf cmake ninja-build nasm libfuse2 xdg-utils
+      - uses: actions/cache@v6
+        with:
+          path: native
+          key: native-${{ hashFiles('crates/zdd-libtorrent-sys/fetch.mjs') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm native
+      - name: Build
+        shell: bash
+        run: pnpm tauri build --config src-tauri/tauri.release.json --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+      - name: Self-test
+        shell: bash
+        run: |
+          tool=$(ls src-tauri/binaries/zdd-${{ matrix.target }}*)
+          "$tool" doctor --self-test
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p out
+          find target/${{ matrix.target }}/release/bundle -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*-setup.exe' -o -name '*.msi' -o -name '*.sig' \) -exec cp {} out/ \;
+          if [ "$RUNNER_OS" = Windows ]; then node .github/release/portable.mjs ${{ matrix.target }} out; fi
+          if [ "$RUNNER_OS" = Linux ]; then tar -czf "out/zdd-${{ matrix.name }}.tar.gz" -C "$(dirname "$(ls target/${{ matrix.target }}/release/zdd)")" zdd; fi
+          ls -la out
+      - name: Flatpak
+        if: matrix.name == 'linux-x64'
+        run: |
+          sudo apt-get install -y flatpak
+          flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install -y --noninteractive flathub org.gnome.Platform//51
+          mkdir unpacked
+          dpkg-deb -x out/*_amd64.deb unpacked
+          node .github/release/flatpak.mjs unpacked/usr out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: out
+          if-no-files-found: error
+
+  extension:
+    name: Browser extension
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm extension
+      - name: Pack
+        run: |
+          mkdir out
+          for browser in chromium firefox; do (cd "dist-extension/$browser" && zip -qr "../../out/ZDownloadDock_extension-$browser.zip" .); done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension
+          path: out
+
+  draft:
+    name: Draft the release
+    needs: [build, extension]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Write the update file and the checksums
+        run: |
+          node .github/release/latest.mjs release "$GITHUB_REPOSITORY"
+          node .github/release/notes.mjs > notes.md
+          (cd release && sha256sum $(ls | grep -v '\.sig$') > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          rm release/*.sig
+      - name: Make a fresh draft
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq ".[] | select(.draft and .tag_name == \"$tag\") | .id" | while read -r id; do
+            echo "Deleting the older draft $id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done
+          old=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null || true)
+          if [ -n "$old" ] && [ "$old" != "$GITHUB_SHA" ]; then
+            echo "The tag $tag was at $old"
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=true
+          fi
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" -f name="ZDownloadDock $version" -F body=@notes.md -F draft=true --jq .id)
+          for file in release/*; do
+            name=$(basename "$file")
+            echo "Adding $name"
+            curl -fsS --retry 3 -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @"$file" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$name" > /dev/null
+          done
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq '.html_url'

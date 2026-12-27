@@ -1,0 +1,30 @@
+[package]
+name = "zdd-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "zdd"
+path = "src/main.rs"
+
+[dependencies]
+zdd-api = { workspace = true }
+zdd-app = { workspace = true }
+zdd-archive = { workspace = true }
+zdd-core = { workspace = true }
+zdd-http = { workspace = true }
+zdd-relay = { workspace = true }
+clap = { version = "4.6", features = ["derive"] }
+directories = "6"
+serde_json = { workspace = true }
+tempfile = "3"
+tokio = { workspace = true, features = ["signal"] }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+zip = { version = "9.10", default-features = false }
+
+[lints]
+workspace = true
